@@ -1,95 +1,619 @@
-body {
-  font-family:
-    "Work Sans",
-    "Inter",
-    system-ui,
-    -apple-system,
-    Segoe UI,
-    Roboto,
-    Arial,
-    sans-serif;
-  background-color: #000000;
-  position: relative;
-  min-height: 100vh;
-  z-index: 0;
+/*******************************************************************************
+ * Site design: minimal, editorial, Balenciaga-inspired.
+ *
+ * Grid    (sizes before scaling) One 960px measure split into a 240px label column and a content
+ *         column, 64px apart. Every block (name, portrait, section labels,
+ *         news, papers, footer) aligns to those two edges.
+ * Type    Archivo Narrow Bold for the name only, Inter for everything else.
+ *         Small tracked capitals for labels and metadata.
+ * Colour  Black on white. One grey for metadata (#767676, WCAG AA on white)
+ *         and one hairline grey between list items. A black rule opens each
+ *         section.
+ *
+ * Imported last in assets/css/main.scss. mdb.min.css is loaded after
+ * main.css, so a few base selectors are prefixed with `html body` to win.
+ ******************************************************************************/
+
+@use "sass:math";
+
+/* Scale: every size below goes through s(), so the whole design grows or
+   shrinks from this one number. 1.1 matches the browser's 110% zoom.
+   Hairlines (1px) and the mobile breakpoint are not scaled. */
+$scale: 1.1;
+
+@function s($size) {
+  @return math.div(math.round($size * $scale * 2), 2); /* nearest half pixel */
 }
 
-body::before {
-  content: "";
-  position: fixed;
-  top: 0; left: 0; right: 0; bottom: 0;
-  z-index: -1;
-  pointer-events: none;
-  width: 100vw;
-  height: 100vh;
-  background: url('/assets/img/background_vrubel2.jpg') no-repeat center center;
-  opacity: 0.05;
-  background-size: cover;
+$font-text: "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
+$font-display: "Archivo Narrow", "Helvetica Neue", Helvetica, Arial, sans-serif;
+
+$black: #000000;
+$white: #ffffff;
+$grey: #767676;
+$hairline: #e6e6e6;
+
+$measure: s(960px);
+$page-pad: s(40px);
+$page-pad-mobile: s(20px);
+$aside: s(240px);
+$gap: s(64px);
+$thumb: s(144px);
+$thumb-mobile: s(88px);
+
+$size-body: s(15px);
+$size-small: s(13px);
+$size-label: s(11px);
+$line: 1.6;
+$tracking-label: 0.08em;
+
+$bp: 768px;
+
+@mixin label {
+  font-family: $font-text;
+  font-size: $size-label;
+  font-weight: 500;
+  letter-spacing: $tracking-label;
+  text-transform: uppercase;
+  line-height: 1.6;
 }
 
-/* Remove global Lora override; body now uses Inter */
+:root {
+  --global-bg-color: #{$white};
+  --global-card-bg-color: #{$white};
+  --global-text-color: #{$black};
+  --global-text-color-light: #{$grey};
+  --global-theme-color: #{$black};
+  --global-hover-color: #{$black};
+  --global-hover-text-color: #{$white};
+  --global-highlight-color: #{$black};
+  --global-divider-color: #{$hairline};
+  --global-code-bg-color: #f5f5f5;
+  --global-footer-bg-color: #{$white};
+  --global-footer-text-color: #{$grey};
+  --global-footer-link-color: #{$black};
+}
 
-/* Preserve monospace font for code elements */
+/* ---------------------------------------------------------------------------
+ * Base
+ * ------------------------------------------------------------------------- */
+
+html body {
+  font-family: $font-text;
+  font-size: $size-body;
+  font-weight: 400;
+  line-height: $line;
+  color: $black;
+  background: $white;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+html body :is(p, li, td, th, dd, dt) {
+  font-weight: 400;
+}
+
+html body :is(h1, h2, h3, h4, h5, h6) {
+  font-family: $font-text;
+  font-weight: 600;
+  color: $black;
+  letter-spacing: 0;
+  text-transform: none;
+  line-height: 1.25;
+}
+
+html body h1 {
+  font-family: $font-display;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.005em;
+  line-height: 1;
+}
+
+::selection {
+  background: $black;
+  color: $white;
+}
+
 code,
 pre,
 .highlight {
-  font-family: monospace, monospace;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
-h1,
-h2,
-h3,
-h4,
-h5,
-h6,
-.publications h1,
-.publications h2 {
-  color: var(--global-text-color) !important;
-  font-family:
-    "Montserrat",
-    "Work Sans",
-    "Inter",
-    system-ui,
-    -apple-system,
-    Segoe UI,
-    Roboto,
-    Arial,
-    sans-serif;
-  text-transform: uppercase;
-  letter-spacing: 0.008em;
-  font-weight: 700;
-}
-
-a,
-a:visited,
-a:active,
-a:focus,
-.publications a,
-footer a,
-.post a,
-.citation a,
-.citation-number a,
-.profile a,
-.card-title a,
-.navbar a,
-.links a,
-.badges a,
-.author a,
-.post-tags a,
-ol.bibliography a,
-.table a,
-.btn,
-.btn:visited,
-.btn:active,
-.btn:focus {
-  color: var(--global-text-color) !important;
-  font-weight: bold !important;
-}
-
-a:hover,
-a:focus,
-.btn:hover,
-.btn:focus {
-  color: var(--global-text-color) !important;
+/* Links: inherit colour, thin underline that fades out on hover */
+html body a,
+html body a:visited {
+  color: inherit;
+  font-weight: inherit;
   text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+  text-decoration-color: currentColor;
+  transition: text-decoration-color 0.15s ease;
+}
+
+html body a:hover,
+html body a:focus {
+  color: inherit;
+  text-decoration-color: transparent;
+}
+
+html body a:focus-visible {
+  outline: 1px solid $black;
+  outline-offset: 3px;
+}
+
+/* Page width and side padding */
+html body .container {
+  max-width: $measure + 2 * $page-pad;
+  padding-left: $page-pad;
+  padding-right: $page-pad;
+}
+
+/* ---------------------------------------------------------------------------
+ * Masthead
+ * ------------------------------------------------------------------------- */
+
+.home .masthead {
+  padding-top: s(24px);
+  margin-bottom: s(64px);
+}
+
+.home .masthead-name {
+  font-family: $font-display;
+  font-size: clamp(#{s(36px)}, 6vw, #{s(56px)});
+  font-weight: 700;
+  line-height: 0.9;
+  letter-spacing: -0.005em;
+  text-transform: uppercase;
+  margin: 0 0 s(20px);
+  /* optical alignment: pull the R's side bearing back onto the column edge */
+  margin-left: -0.05em;
+}
+
+.home .masthead-links {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: s(28px);
+  row-gap: s(6px);
+
+  a {
+    @include label;
+    font-size: s(12px);
+    color: $black;
+    text-decoration: none;
+
+    &:hover,
+    &:focus-visible {
+      text-decoration: underline;
+      text-decoration-color: currentColor;
+    }
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * Sections: black rule, label column, content column
+ * ------------------------------------------------------------------------- */
+
+.home .section {
+  display: grid;
+  grid-template-columns: $aside minmax(0, 1fr);
+  column-gap: $gap;
+  align-items: baseline;
+  border-top: 1px solid $black;
+  padding-top: s(24px);
+  margin-top: s(96px);
+}
+
+.home .section-about {
+  margin-top: 0;
+  align-items: start;
+}
+
+.home .section-label {
+  @include label;
+  font-weight: 600;
+  color: $black;
+  margin: 0;
+}
+
+.home .section-note {
+  font-size: $size-small;
+  line-height: 1.5;
+  color: $grey;
+  margin: s(10px) 0 0;
+  max-width: s(200px);
+}
+
+/* ---------------------------------------------------------------------------
+ * About: portrait and bio
+ * ------------------------------------------------------------------------- */
+
+.home .section-about figure {
+  margin: 0;
+}
+
+.home .portrait-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.home .prose {
+  /* optical alignment: put the first line's cap height on the portrait's top edge */
+  margin-top: -0.43em;
+
+  p {
+    margin: 0 0 1em;
+  }
+
+  p:last-child {
+    margin-bottom: 0;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * News
+ * ------------------------------------------------------------------------- */
+
+.news-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.news-item {
+  display: grid;
+  grid-template-columns: s(80px) minmax(0, 1fr);
+  column-gap: s(24px);
+  align-items: baseline;
+  padding: s(14px) 0;
+  border-top: 1px solid $hairline;
+
+  &:first-child {
+    border-top: 0;
+    padding-top: 0;
+  }
+
+  &:last-child {
+    padding-bottom: 0;
+  }
+}
+
+.news-date {
+  @include label;
+  color: $grey;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------------------
+ * Publications
+ * ------------------------------------------------------------------------- */
+
+html body .publications {
+  margin: 0;
+
+  ol.bibliography {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+
+    > li {
+      margin: 0;
+      padding: s(22px) 0;
+      border-top: 1px solid $hairline;
+
+      &:first-child {
+        border-top: 0;
+        padding-top: 0;
+      }
+
+      &:last-child {
+        padding-bottom: 0;
+      }
+    }
+  }
+
+  /* Entry layout: thumbnail tile | text. Replaces the Bootstrap row/columns
+     from _layouts/bib.liquid. */
+  .row {
+    display: grid;
+    grid-template-columns: $thumb minmax(0, 1fr);
+    column-gap: s(28px);
+    margin: 0;
+  }
+
+  .row > [class*="col"] {
+    flex: none;
+    max-width: none;
+    width: auto;
+    padding: 0;
+  }
+
+  /* thumbnail column (.abbr) sits at the top; the text column is the only
+     baseline-aligned item, so the section label lines up with the title */
+  .row > .abbr {
+    grid-column: 1;
+    align-self: start;
+    margin: 0;
+  }
+
+  .row > [id] {
+    grid-column: 2;
+    align-self: baseline;
+  }
+
+  .row > :only-child {
+    grid-column: 1 / -1;
+  }
+
+  /* Uniform 4:3 tile drawn on the figure. The image inside keeps its own
+     proportions (fitted and centred), so the click-to-zoom clone, which
+     copies the image's rendered size, is never distorted. */
+  .abbr figure {
+    position: relative;
+    margin: 0;
+    aspect-ratio: 4 / 3;
+    background: $white;
+    border: 1px solid $hairline;
+  }
+
+  .abbr figure img.preview {
+    position: absolute;
+    inset: s(8px);
+    margin: auto;
+    width: auto;
+    height: auto;
+    max-width: calc(100% - #{s(16px)});
+    max-height: calc(100% - #{s(16px)});
+    border-radius: 0 !important; /* beat .rounded and .z-depth-1, which use !important */
+    box-shadow: none !important;
+  }
+
+  /* Hover: the figure grows slightly inside its frame and the frame darkens,
+     so it reads as something that opens */
+  .abbr figure {
+    transition: border-color 0.3s ease;
+  }
+
+  .abbr figure img.preview {
+    cursor: zoom-in;
+    transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .abbr figure:hover {
+    border-color: $black;
+  }
+
+  .abbr figure:hover img.preview {
+    transform: scale(1.06);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .abbr figure,
+    .abbr figure img.preview {
+      transition: none;
+    }
+  }
+
+  /* Entry contents. Nested under ol.bibliography > li so they outrank the
+     equivalent rules in _base.scss. */
+  ol.bibliography > li {
+    .title {
+      font-size: $size-body;
+      font-weight: 500;
+      line-height: 1.45;
+      color: $black;
+      margin-bottom: s(6px);
+      /* optical alignment: cap height on the thumbnail's top edge */
+      margin-top: -0.36em;
+    }
+
+    .author,
+    .periodical {
+      font-size: $size-small;
+      line-height: 1.5;
+    }
+
+    .author {
+      color: $grey;
+
+      > em {
+        font-style: normal;
+        color: $black;
+        border: 0;
+      }
+
+      a {
+        border: 0;
+        text-decoration-color: rgba($grey, 0.5);
+      }
+
+      > span.more-authors {
+        color: $grey;
+        border: 0;
+        cursor: pointer;
+        text-decoration: underline dotted;
+        text-underline-offset: 0.22em;
+
+        &:hover {
+          color: $black;
+          border: 0;
+        }
+      }
+    }
+
+    .periodical {
+      color: $black;
+
+      em {
+        font-style: normal;
+      }
+    }
+
+    /* DOI, Code, Dataset, ...: plain tracked capitals instead of buttons */
+    .links {
+      display: flex;
+      flex-wrap: wrap;
+      column-gap: s(20px);
+      row-gap: s(2px);
+      margin-top: s(10px);
+
+      a.btn,
+      a.btn:visited {
+        @include label;
+        color: $black;
+        background: none;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+        margin: 0;
+        padding: 0;
+        text-decoration: underline;
+        text-decoration-color: transparent;
+        text-underline-offset: 0.3em;
+
+        &:hover,
+        &:focus,
+        &:active {
+          color: $black;
+          background: none;
+          box-shadow: none;
+          text-decoration-color: currentColor;
+        }
+      }
+    }
+
+    .hidden {
+      font-size: $size-small;
+    }
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * Footer
+ * ------------------------------------------------------------------------- */
+
+.site-footer {
+  margin-top: s(120px);
+}
+
+.site-footer-inner {
+  @include label;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: s(8px) s(24px);
+  color: $grey;
+  border-top: 1px solid $black;
+  padding: s(20px) 0 s(48px);
+}
+
+/* ---------------------------------------------------------------------------
+ * Interactions (assets/js/site.js)
+ * ------------------------------------------------------------------------- */
+
+/* "Email" copies the address; the word briefly reads "Copied" in place,
+   drawn over the original so the other links don't shift */
+.home .masthead-links a.is-copied {
+  position: relative;
+  color: transparent;
+
+  &::after {
+    content: "Copied";
+    position: absolute;
+    top: 0;
+    left: 0;
+    color: $black;
+  }
+}
+
+/* Scroll reveal: blocks below the fold fade in and rise slightly the first
+   time they enter the viewport */
+.reveal {
+  opacity: 0;
+  transform: translateY(s(12px));
+  transition:
+    opacity 0.8s ease,
+    transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  &.is-revealed {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media print {
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * Small screens: one column
+ * ------------------------------------------------------------------------- */
+
+@media (max-width: $bp - 1px) {
+  html body .container {
+    padding-left: $page-pad-mobile;
+    padding-right: $page-pad-mobile;
+  }
+
+  .home .masthead {
+    padding-top: 0;
+    margin-bottom: s(48px);
+  }
+
+  .home .masthead-links {
+    column-gap: s(20px);
+  }
+
+  .home .section {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: s(20px);
+    margin-top: s(64px);
+  }
+
+  .home .section-about .section-aside {
+    max-width: s(280px);
+  }
+
+  .home .prose {
+    margin-top: 0;
+  }
+
+  .home .section-note {
+    max-width: none;
+    margin-top: s(6px);
+  }
+
+  .news-item {
+    grid-template-columns: s(72px) minmax(0, 1fr);
+    column-gap: s(16px);
+  }
+
+  html body .publications .row {
+    grid-template-columns: $thumb-mobile minmax(0, 1fr);
+    column-gap: s(16px);
+  }
+
+  .site-footer {
+    margin-top: s(80px);
+  }
+}
+
+/* Click-to-zoom: the zoomed clone lives outside the page markup */
+.medium-zoom-image--opened {
+  object-fit: contain;
+  border: 0 !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
 }

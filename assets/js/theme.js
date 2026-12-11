@@ -285,6 +285,7 @@ let initTheme = () => {
   // Add event listener to the theme toggle button.
   document.addEventListener("DOMContentLoaded", function () {
     const mode_toggle = document.getElementById("light-toggle");
+    if (!mode_toggle) return; // the theme toggle is not rendered when the navbar is hidden
 
     mode_toggle.addEventListener("click", function () {
       toggleThemeSetting();
