@@ -569,11 +569,23 @@ html body .publications {
 
   .home .masthead {
     padding-top: 0;
-    margin-bottom: s(48px);
+    margin-bottom: s(32px);
+    container-type: inline-size;
   }
 
+  /* the name spans the column edge to edge (7.5 = its width in em) */
+  .home .masthead-name {
+    font-size: s(36px);
+    font-size: calc(100cqw / 7.5);
+    margin-bottom: s(18px);
+  }
+
+  /* links as a two-column grid instead of ragged wrapped rows */
   .home .masthead-links {
-    column-gap: s(20px);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: s(16px);
+    row-gap: s(8px);
   }
 
   .home .section {
@@ -582,9 +594,10 @@ html body .publications {
     margin-top: s(64px);
   }
 
-  .home .section-about .section-aside {
-    max-width: s(280px);
+  .home .section-about {
+    margin-top: 0;
   }
+
 
   .home .prose {
     margin-top: 0;
