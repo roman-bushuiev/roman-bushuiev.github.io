@@ -15,7 +15,7 @@ footer_text: >
   Hosted by <a href="https://pages.github.com/" target="_blank">GitHub Pages</a>.
 keywords: jekyll, jekyll-theme, academic-website, portfolio-website # add your own keywords or leave empty
 lang: en # the language of your site (for example: en, fr, cn, ru, etc.)
-icon: favicon.png # grey "R" tile in the style of Safari's default letter icon (an emoji, or "" for none, also work)
+icon: "" # empty = no favicon, so browsers show their own default (an emoji, or an image name in /assets/img/, also work)
 
 url: https://roman-bushuiev.github.io # the base hostname & protocol for your site
 baseurl: "" # the subpath of your site, e.g. /blog/. Leave blank for root
