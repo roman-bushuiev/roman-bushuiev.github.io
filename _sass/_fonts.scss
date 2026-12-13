@@ -623,10 +623,50 @@ html body .publications {
   }
 }
 
-/* Click-to-zoom: the zoomed clone lives outside the page markup */
-.medium-zoom-image--opened {
+/* Lightbox (assets/js/site.js): the full-resolution image, centred on white */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: s(32px);
+  background: rgba(255, 255, 255, 0.97);
+  cursor: zoom-out;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+
+  &[hidden] {
+    display: none;
+  }
+
+  &.is-open {
+    opacity: 1;
+  }
+
+  &:focus {
+    outline: none;
+  }
+}
+
+.lightbox-img {
+  display: block;
+  /* exact size is set by site.js; these are the fallback limits */
+  max-width: 100%;
+  max-height: 100%;
   object-fit: contain;
-  border: 0 !important;
-  box-shadow: none !important;
-  border-radius: 0 !important;
+  transform: scale(0.98);
+  transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  .lightbox.is-open & {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lightbox,
+  .lightbox-img {
+    transition: none;
+  }
 }
