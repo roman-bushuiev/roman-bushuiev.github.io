@@ -59,8 +59,7 @@
 {% endif %}
 
 {% if site.icon == blank %}
-  <!-- transparent favicon: stops browsers from showing their default globe/letter icon -->
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22/>">
+  {% comment %} no favicon: browsers show their default (Safari: a letter tile) {% endcomment %}
 {% elsif site.icon.size <= 4 %}
   <link
     rel="shortcut icon"
