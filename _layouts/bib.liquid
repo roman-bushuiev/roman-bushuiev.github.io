@@ -47,8 +47,26 @@
 
   <!-- Entry bib key -->
   <div id="{{ entry.key }}" class="{% if site.enable_publication_thumbnails %}col-sm-8{% else %}col-sm-10{% endif %}">
-    <!-- Title -->
-    <div class="title">{{ entry.title }}</div>
+    <!-- Title: links to the paper (DOI, else url, else html) -->
+    {% assign paper_url = nil %}
+    {% if entry.doi %}
+      {% if entry.doi contains '://' %}
+        {% assign paper_url = entry.doi %}
+      {% else %}
+        {% assign paper_url = entry.doi | prepend: 'https://doi.org/' %}
+      {% endif %}
+    {% elsif entry.url %}
+      {% assign paper_url = entry.url %}
+    {% elsif entry.html contains '://' %}
+      {% assign paper_url = entry.html %}
+    {% endif %}
+    <div class="title">
+      {%- if paper_url -%}
+        <a class="title-link" href="{{ paper_url }}">{{ entry.title }}</a>
+      {%- else -%}
+        {{ entry.title }}
+      {%- endif -%}
+    </div>
     <!-- Author -->
     <div class="author">
       {% assign author_array_size = entry.author_array | size %}
@@ -196,7 +214,7 @@
         <a class="abstract btn btn-sm z-depth-0" role="button">Abs</a>
       {% endif %}
       {% if entry.doi %}
-        <a href="https://doi.org/{{ entry.doi }}" class="btn btn-sm z-depth-0" role="button">DOI</a>
+        <a href="{{ paper_url }}" class="btn btn-sm z-depth-0" role="button">Paper</a>
       {% endif %}
       {% if entry.arxiv %}
         <a href="http://arxiv.org/abs/{{ entry.arxiv }}" class="btn btn-sm z-depth-0" role="button">arXiv</a>

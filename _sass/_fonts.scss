@@ -388,11 +388,13 @@ html body .publications {
     transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
   }
 
-  .abbr figure:hover {
+  /* The whole entry reacts: hovering the image, title or authors grows the
+     image, darkens its frame and underlines the title */
+  ol.bibliography > li:hover .abbr figure {
     border-color: $black;
   }
 
-  .abbr figure:hover img.preview {
+  ol.bibliography > li:hover .abbr figure img.preview {
     transform: scale(1.06);
   }
 
@@ -414,6 +416,20 @@ html body .publications {
       margin-bottom: s(6px);
       /* optical alignment: cap height on the thumbnail's top edge */
       margin-top: -0.36em;
+    }
+
+    .title-link {
+      color: inherit;
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 0.22em;
+      text-decoration-color: transparent;
+      transition: text-decoration-color 0.3s ease;
+    }
+
+    &:hover .title-link,
+    .title-link:focus-visible {
+      text-decoration-color: currentColor;
     }
 
     .author,
@@ -458,7 +474,7 @@ html body .publications {
       }
     }
 
-    /* DOI, Code, Dataset, ...: plain tracked capitals instead of buttons */
+    /* Paper, Code, Dataset, ...: plain tracked capitals instead of buttons */
     .links {
       display: flex;
       flex-wrap: wrap;
